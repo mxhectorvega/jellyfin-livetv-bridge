@@ -189,6 +189,17 @@ LVB_HEALTH_BACKOFF_BASE_S=5     # base backoff exponencial tras fallo (0.1 - 360
 LVB_HEALTH_BACKOFF_MAX_S=120    # tope de backoff (0.1 - 86400.0)
 ```
 
+**Carga del health-check (trade-off medido).** Cada `health_interval_s` el
+chequeo barre TODOS los canales, y cada barrido resuelve el CDN de cada uno.
+En un despliegue con ~200 canales Pluto y un AdGuard local como DNS, el barrido
+a 300 s genero **~85% de las 361,502 consultas** del resolutor; subirlo a
+**1800 s (30 min)** reduce el DNS de forma proporcional. El costo es la latencia
+de retiro: con `health_fails_to_disable=3`, un canal caido tarda hasta
+3 x intervalo (~90 min a 1800 s) en desactivarse. No afecta la reproduccion ni
+el relay: solo la velocidad con que se limpia el catalogo. En este despliegue el
+valor efectivo vive en `sources.yml` (`settings.health_interval_s: 1800`), que
+pisa al del `.env`.
+
 ### Registro / Logs
 
 ```
